@@ -1,0 +1,19 @@
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+node_modules/
+npm-debug.log*
+
+# Keep private credentials and local files out of the public GitHub repository.
+service-role*
+*service_role*
+private/
+/resume.pdf
+/certificates/
+/uploads/
+
+Iqbal_CV*.pdf
+node_modules/
+.env

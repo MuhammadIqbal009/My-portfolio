@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Login | Muhammad Iqbal</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body data-admin-page="login.html">
+  <main class="login-screen">
+    <section class="login-card">
+      <a class="admin-brand" href="../index.html">Portfolio <span>Admin</span></a>
+      <h1>Sign in</h1>
+      <p class="hint">Private area for the portfolio owner.</p>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+      <form class="admin-form" id="login-form">
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="admin-button" type="submit">Sign in</button>
+      </form>
+      <p class="hint"><a href="../index.html">← Return to public portfolio</a></p>
+    </section>
+  </main>
+</body>
+</html>
