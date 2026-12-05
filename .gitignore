@@ -15,5 +15,6 @@ private/
 /uploads/
 
 Iqbal_CV*.pdf
+!assets/Muhammad_Iqbal_CV.pdf
 node_modules/
 .env

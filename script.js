@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "./supabase-config.js";
 
-const FALLBACK_CV_PATH = "assets/images/CV/Iqbal_CV..pdf";
+const FALLBACK_CV_PATH = "assets/Muhammad_Iqbal_CV.pdf";
 const FALLBACK = {
   profile: {
     full_name: "Engr. Muhammad Iqbal",
@@ -80,6 +80,25 @@ const assetURL = (bucket, path) => {
   if (!supabase) return null;
   return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 };
+async function resolveCVURL(path) {
+  const fallbackURL = new URL(FALLBACK_CV_PATH, document.baseURI).href;
+  const uploadedURL = path ? safeURL(assetURL("cv", path)) : null;
+  if (!uploadedURL) return fallbackURL;
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(uploadedURL, { method: "HEAD", signal: controller.signal });
+    const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (response.ok && contentType === "application/pdf") return uploadedURL;
+    console.warn("The uploaded CV is not publicly available as a PDF; using the bundled CV instead.");
+  } catch (error) {
+    console.warn("The uploaded CV could not be reached; using the bundled CV instead.", error);
+  } finally {
+    window.clearTimeout(timeout);
+  }
+  return fallbackURL;
+}
 const q = (selector) => document.querySelector(selector);
 const empty = (container, text) => { container.innerHTML = `<p class="empty-state">${escapeHTML(text)}</p>`; };
 function typeIntro() {
@@ -152,10 +171,11 @@ async function loadPortfolio() {
     }
   }
   if (supabase) await discoverMissingProjectImages(data.projects || [], data.profile?.profile_photo_path || FALLBACK.profile.profile_photo_path);
-  renderPortfolio(data);
+  const cvURL = await resolveCVURL(data.profile?.cv_path);
+  renderPortfolio(data, cvURL);
 }
 
-function renderPortfolio(data) {
+function renderPortfolio(data, cvURL) {
   const profile = { ...FALLBACK.profile, ...(data.profile || {}) };
   const fullName = profile.full_name === "Muhammad Iqbal" ? "Engr. Muhammad Iqbal" : profile.full_name;
   document.documentElement.style.setProperty("--accent", profile.theme_color || "#2563eb");
@@ -198,9 +218,6 @@ function renderPortfolio(data) {
   ].filter(([, value]) => value);
   q("#about-facts").innerHTML = facts.map(([label, value]) => `<div class="fact"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value)}</strong></div>`).join("");
   q("#contact-languages").innerHTML = (data.languages || FALLBACK.languages).map((language) => `<span class="tag">${escapeHTML(language)}</span>`).join("");
-  const cvURL = profile.cv_path
-    ? assetURL("cv", profile.cv_path)
-    : supabase ? null : assetURL("cv", FALLBACK_CV_PATH);
   renderSocials(profile, cvURL);
   if (profile.email) {
     q("#contact-email .contact-email-address").textContent = profile.email;
@@ -248,14 +265,11 @@ function renderSocials(profile, cvURL) {
     .filter(([, url]) => safeURL(url))
     .map(([label, url]) => `<a class="button button-outline button-small" href="${escapeHTML(safeURL(url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} ↗</a>`)
     .join("");
-  const cvLinks = cvURL ? (() => {
-    const viewURL = new URL(cvURL, window.location.href);
-    const downloadURL = new URL(viewURL);
-    if (/^https?:/i.test(cvURL)) downloadURL.searchParams.set("download", "Muhammad_Iqbal_CV.pdf");
-    const fileIcon = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M4 1.75h5l3 3v9.5H4zM9 1.75v3h3M6 8h4M6 10.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    return `<details class="cv-menu"><summary class="button button-outline button-small">${fileIcon}<span>Resume / CV</span></summary><div class="cv-menu-options"><a href="${escapeHTML(viewURL.href)}" target="_blank" rel="noopener noreferrer">View CV</a><a href="${escapeHTML(downloadURL.href)}" download="Muhammad_Iqbal_CV.pdf">Download CV</a></div></details>`;
-  })() : "";
-  q("#hero-socials").innerHTML = `${heroLinks}${cvLinks}`;
+  const fallbackURL = new URL(FALLBACK_CV_PATH, document.baseURI).href;
+  const href = safeURL(cvURL) || fallbackURL;
+  const fileIcon = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M4 1.75h5l3 3v9.5H4zM9 1.75v3h3M6 8h4M6 10.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const cvLink = `<a class="button button-outline button-small cv-download" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${fileIcon}<span>Resume / CV</span></a>`;
+  q("#hero-socials").innerHTML = `${heroLinks}${cvLink}`;
 
   const socials = [
     ["GitHub", profile.github_url, "github"],

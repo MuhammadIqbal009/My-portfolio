@@ -103,12 +103,7 @@ h1 span, h2 span { color: var(--accent-soft); }
 .social-links a { color: var(--muted); font-size: .9rem; font-weight: 700; }
 .social-links a:hover { color: var(--accent-soft); }
 .hero-socials { min-height: 38px; }
-.cv-menu { position: relative; }
-.cv-menu summary { list-style: none; display: inline-flex; gap: 8px; }
-.cv-menu summary::-webkit-details-marker { display: none; }
-.cv-menu-options { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; min-width: 150px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
-.cv-menu-options a { display: block; padding: 9px 10px; border-radius: 8px; color: var(--text); white-space: nowrap; }
-.cv-menu-options a:hover { background: var(--surface-2); color: var(--accent-soft); }
+.cv-download { gap: 8px; }
 .hero-visual { position: relative; display: grid; place-items: center; min-height: 410px; transform: translateY(-18px); }
 .portrait-frame {
   width: min(390px, 72vw); aspect-ratio: 1; z-index: 1; overflow: hidden; border-radius: 50%;
