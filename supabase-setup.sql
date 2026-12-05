@@ -39,6 +39,9 @@ create table if not exists public.profiles (
   interests text,
   linkedin_url text,
   github_url text,
+  facebook_url text,
+  instagram_url text,
+  x_url text,
   website_url text,
   theme_color text not null default '#2563eb',
   seo_title text,
@@ -49,6 +52,9 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 alter table public.profiles add column if not exists profile_photo_alt text;
+alter table public.profiles add column if not exists facebook_url text;
+alter table public.profiles add column if not exists instagram_url text;
+alter table public.profiles add column if not exists x_url text;
 
 create table if not exists public.skills (
   id uuid primary key default gen_random_uuid(),
@@ -97,12 +103,14 @@ create table if not exists public.education (
   start_year text,
   end_year text,
   board text,
+  website text,
   coursework text[] not null default '{}',
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 alter table public.education add column if not exists board text;
+alter table public.education add column if not exists website text;
 
 create table if not exists public.certificates (
   id uuid primary key default gen_random_uuid(),
@@ -207,7 +215,7 @@ create policy "Portfolio admin can delete files" on storage.objects
 -- Starter profile and portfolio content are safe to re-run (unique records are skipped).
 insert into public.profiles (
   id, full_name, job_title, intro, about_text, email, phone, city, degree, university, graduation_year,
-  interests, linkedin_url, github_url, theme_color, seo_title, seo_description
+  interests, linkedin_url, github_url, facebook_url, instagram_url, x_url, theme_color, seo_title, seo_description
 )
 select
   '00000000-0000-4000-8000-000000000001'::uuid,
@@ -218,10 +226,19 @@ select
   'University of Azad Jammu and Kashmir, Muzaffarabad', '2026',
   'AI engineering and machine learning',
   'https://www.linkedin.com/in/muhammad-iqbal-79a0732a1/',
-  'https://github.com/MuhammadIqbal009', '#2563eb',
+  'https://github.com/MuhammadIqbal009',
+  'https://www.facebook.com/share/1E3JHnkVgQ/',
+  'https://www.instagram.com/iqbal___009',
+  'https://x.com/I9bal009', '#2563eb',
   'Engr. Muhammad Iqbal | Software Engineer',
   'Engr. Muhammad Iqbal is a software engineer in Skardu, Gilgit-Baltistan, building AI-powered applications, machine learning pipelines, and cross-platform products.'
 where not exists (select 1 from public.profiles);
+
+update public.profiles
+set facebook_url = coalesce(facebook_url, 'https://www.facebook.com/share/1E3JHnkVgQ/'),
+    instagram_url = coalesce(instagram_url, 'https://www.instagram.com/iqbal___009'),
+    x_url = coalesce(x_url, 'https://x.com/I9bal009')
+where facebook_url is null or instagram_url is null or x_url is null;
 
 update public.profiles
 set full_name = 'Engr. Muhammad Iqbal',
@@ -318,14 +335,25 @@ where p.image_path is not null
       = lower(split_part(regexp_replace(profile.profile_photo_path, '^.*/', ''), '?', 1))
   );
 
-insert into public.education (title, institution, location, start_year, end_year, board, coursework, sort_order)
-select seed.title, seed.institution, seed.location, seed.start_year, seed.end_year, seed.board, seed.coursework, seed.sort_order
+insert into public.education (title, institution, location, start_year, end_year, board, website, coursework, sort_order)
+select seed.title, seed.institution, seed.location, seed.start_year, seed.end_year, seed.board, seed.website, seed.coursework, seed.sort_order
 from (values
-  ('BS Software Engineering','University of Azad Jammu and Kashmir','Muzaffarabad','2022','2026',null::text,array['Programming Fundamentals','OOP','Data Structures and Algorithms','DBMS','Computer Networks','Web Development','Machine Learning','Artificial Intelligence','Computer Vision','Internet of Things','Final Year Project (Intario AI)']::text[],1),
-  ('FSc Pre-Engineering','Public School and College','Skardu','2020','2022','FBISE (Federal Board of Intermediate and Secondary Education)',array[]::text[],2),
-  ('Matriculation','Khubaib College','Skardu','2018','2020','FBISE (Federal Board of Intermediate and Secondary Education)',array[]::text[],3)
-) as seed(title,institution,location,start_year,end_year,board,coursework,sort_order)
+  ('BS Software Engineering','University of Azad Jammu and Kashmir','Muzaffarabad','2022','2026',null::text,'https://uajk.edu.pk/',array['Programming Fundamentals','OOP','Data Structures and Algorithms','DBMS','Computer Networks','Web Development','Machine Learning','Artificial Intelligence','Computer Vision','Internet of Things','Final Year Project (Intario AI)']::text[],1),
+  ('FSc Pre-Engineering','Public School and College','Skardu','2020','2022','FBISE (Federal Board of Intermediate and Secondary Education)','https://www.pscskd.edu.pk/',array[]::text[],2),
+  ('Matriculation','Khubaib College','Skardu','2018','2020','FBISE (Federal Board of Intermediate and Secondary Education)','https://khubaibpakistan.org/khubaib-school-and-college-sakardu/',array[]::text[],3)
+) as seed(title,institution,location,start_year,end_year,board,website,coursework,sort_order)
 where not exists (select 1 from public.education e where e.title = seed.title and e.institution = seed.institution);
+
+update public.education
+set website = case
+  when title = 'BS Software Engineering' and institution = 'University of Azad Jammu and Kashmir' then 'https://uajk.edu.pk/'
+  when title = 'FSc Pre-Engineering' and institution = 'Public School and College' then 'https://www.pscskd.edu.pk/'
+  when title = 'Matriculation' and institution = 'Khubaib College' then 'https://khubaibpakistan.org/khubaib-school-and-college-sakardu/'
+  else website
+end
+where (title = 'BS Software Engineering' and institution = 'University of Azad Jammu and Kashmir')
+   or (title = 'FSc Pre-Engineering' and institution = 'Public School and College')
+   or (title = 'Matriculation' and institution = 'Khubaib College');
 
 update public.experience
 set role = 'Intern',

@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from "./supabase-config.js";
 
+const FALLBACK_CV_PATH = "assets/images/CV/Iqbal_CV..pdf";
 const FALLBACK = {
   profile: {
     full_name: "Engr. Muhammad Iqbal",
@@ -8,7 +9,6 @@ const FALLBACK = {
     intro: "I build practical AI-powered applications and machine-learning pipelines.\nI enjoy turning ideas into useful cross-platform products.",
     about_text: "I’m pursuing a BS in Software Engineering (2022–2026) at the University of Azad Jammu and Kashmir in Muzaffarabad. My hands-on work spans machine learning, AI, web development, and API integration.\n\nI build AI-powered applications and machine-learning pipelines, including Intario AI, my final-year project. During my internship at AJK IT Board, I worked on practical AI/ML tasks and developed my problem-solving, teamwork, and analytical skills.",
     email: "akhonzadaiqbal@gmail.com",
-    phone: "03410186090",
     city: "Skardu",
     degree: "BS Software Engineering",
     university: "University of Azad Jammu and Kashmir, Muzaffarabad",
@@ -16,6 +16,9 @@ const FALLBACK = {
     interests: "AI engineering and machine learning",
     linkedin_url: "https://www.linkedin.com/in/muhammad-iqbal-79a0732a1/",
     github_url: "https://github.com/MuhammadIqbal009",
+    facebook_url: "https://www.facebook.com/share/1E3JHnkVgQ/",
+    instagram_url: "https://www.instagram.com/iqbal___009",
+    x_url: "https://x.com/I9bal009",
     website_url: "",
     theme_color: "#2563eb",
     seo_title: "Engr. Muhammad Iqbal | Software Engineer",
@@ -38,9 +41,9 @@ const FALLBACK = {
     { title: "PDF RAG Chatbot", summary: "Ask questions against PDF documents using retrieval-augmented generation.", description: "Extracts PDF text, chunks documents, and retrieves relevant content through an interactive Streamlit app.", tech_stack: ["Python", "Streamlit", "pypdf", "RAG"], github_url: "https://github.com/MuhammadIqbal009/PDF_RAG_Chatbot", demo_url: null, image_path: "assets/images/Projects/PDF-Based RAG Chatbot.jpg" }
   ],
   education: [
-    { title: "BS Software Engineering", institution: "University of Azad Jammu and Kashmir", location: "Muzaffarabad", start_year: "2022", end_year: "2026", board: null, coursework: ["Programming Fundamentals", "OOP", "Data Structures and Algorithms", "DBMS", "Computer Networks", "Web Development", "Machine Learning", "Artificial Intelligence", "Computer Vision", "Internet of Things", "Final Year Project (Intario AI)"], sort_order: 1 },
-    { title: "FSc Pre-Engineering", institution: "Public School and College", location: "Skardu", start_year: "2020", end_year: "2022", board: "FBISE (Federal Board of Intermediate and Secondary Education)", coursework: [], sort_order: 2 },
-    { title: "Matriculation", institution: "Khubaib College", location: "Skardu", start_year: "2018", end_year: "2020", board: "FBISE (Federal Board of Intermediate and Secondary Education)", coursework: [], sort_order: 3 }
+    { title: "BS Software Engineering", institution: "University of Azad Jammu and Kashmir", location: "Muzaffarabad", start_year: "2022", end_year: "2026", board: null, website: "https://uajk.edu.pk/", coursework: ["Programming Fundamentals", "OOP", "Data Structures and Algorithms", "DBMS", "Computer Networks", "Web Development", "Machine Learning", "Artificial Intelligence", "Computer Vision", "Internet of Things", "Final Year Project (Intario AI)"], sort_order: 1 },
+    { title: "FSc Pre-Engineering", institution: "Public School and College", location: "Skardu", start_year: "2020", end_year: "2022", board: "FBISE (Federal Board of Intermediate and Secondary Education)", website: "https://www.pscskd.edu.pk/", coursework: [], sort_order: 2 },
+    { title: "Matriculation", institution: "Khubaib College", location: "Skardu", start_year: "2018", end_year: "2020", board: "FBISE (Federal Board of Intermediate and Secondary Education)", website: "https://khubaibpakistan.org/khubaib-school-and-college-sakardu/", coursework: [], sort_order: 3 }
   ],
   experience: [
     { company: "AJK IT Board", role: "Intern", start_date: "June 2025", end_date: "August 2025", summary: "Completed an internship focused on practical AI and machine learning.", highlights: ["Gained practical exposure to AI and ML concepts and applications.", "Explored data preprocessing, basic ML algorithms, and AI-based problem solving.", "Developed understanding of intelligent systems, analytical thinking, and emerging AI technologies.", "Developed a PDF RAG Chatbot using Python, Streamlit, and pypdf."] }
@@ -62,7 +65,6 @@ const FALLBACK = {
 
 const configured = isSupabaseConfigured();
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-let contactEmail = FALLBACK.profile.email;
 const escapeHTML = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const safeURL = (value) => {
   if (!value) return null;
@@ -156,7 +158,6 @@ async function loadPortfolio() {
 function renderPortfolio(data) {
   const profile = { ...FALLBACK.profile, ...(data.profile || {}) };
   const fullName = profile.full_name === "Muhammad Iqbal" ? "Engr. Muhammad Iqbal" : profile.full_name;
-  contactEmail = profile.email || FALLBACK.profile.email;
   document.documentElement.style.setProperty("--accent", profile.theme_color || "#2563eb");
   document.title = profile.seo_title === "Muhammad Iqbal | Software Engineer"
     ? FALLBACK.profile.seo_title
@@ -182,7 +183,7 @@ function renderPortfolio(data) {
         "@type": "CollegeOrUniversity",
         name: "University of Azad Jammu and Kashmir"
       },
-      sameAs: [profile.linkedin_url, profile.github_url, profile.website_url].filter((url) => safeURL(url))
+      sameAs: [profile.linkedin_url, profile.github_url, profile.facebook_url, profile.instagram_url, profile.x_url, profile.website_url].filter((url) => safeURL(url))
     });
   }
   q("#hero-name").textContent = fullName || FALLBACK.profile.full_name;
@@ -197,25 +198,14 @@ function renderPortfolio(data) {
   ].filter(([, value]) => value);
   q("#about-facts").innerHTML = facts.map(([label, value]) => `<div class="fact"><small>${escapeHTML(label)}</small><strong>${escapeHTML(value)}</strong></div>`).join("");
   q("#contact-languages").innerHTML = (data.languages || FALLBACK.languages).map((language) => `<span class="tag">${escapeHTML(language)}</span>`).join("");
-  renderSocials(profile);
+  const cvURL = profile.cv_path
+    ? assetURL("cv", profile.cv_path)
+    : supabase ? null : assetURL("cv", FALLBACK_CV_PATH);
+  renderSocials(profile, cvURL);
   if (profile.email) {
-    q("#contact-email").href = `mailto:${profile.email}`;
-    q("#contact-email").textContent = profile.email;
-  }
-  const phoneLink = q("#contact-phone");
-  if (profile.phone) {
-    phoneLink.href = `tel:${String(profile.phone).replace(/[^\d+]/g, "")}`;
-    phoneLink.textContent = profile.phone;
-    phoneLink.hidden = false;
+    q("#contact-email .contact-email-address").textContent = profile.email;
   }
   loadProfilePhoto(profile);
-  const cvURL = assetURL("cv", profile.cv_path);
-  if (cvURL) {
-    const downloadURL = new URL(cvURL);
-    downloadURL.searchParams.set("download", "Muhammad-Iqbal-CV.pdf");
-    q("#cv-download").href = downloadURL.href;
-    q("#cv-download").hidden = false;
-  }
   renderSkills(data.skills || []);
   renderProjects(data.projects || []);
   renderEducation(data.education || []);
@@ -253,12 +243,30 @@ function loadProfilePhoto(profile) {
   image.src = preferredURL;
 }
 
-function renderSocials(profile) {
-  const links = [["LinkedIn", profile.linkedin_url], ["GitHub", profile.github_url], ["Website", profile.website_url]].filter(([, url]) => safeURL(url));
-  const markup = links.map(([label, url]) => `<a href="${escapeHTML(safeURL(url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} ↗</a>`).join("");
-  q("#hero-socials").innerHTML = links.filter(([label]) => label !== "Website").map(([label, url]) => `<a class="button button-outline button-small" href="${escapeHTML(safeURL(url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} ↗</a>`).join("");
-  q("#contact-socials").innerHTML = markup;
-  q("#footer-socials").innerHTML = markup;
+function renderSocials(profile, cvURL) {
+  const heroLinks = [["LinkedIn", profile.linkedin_url], ["GitHub", profile.github_url]]
+    .filter(([, url]) => safeURL(url))
+    .map(([label, url]) => `<a class="button button-outline button-small" href="${escapeHTML(safeURL(url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} ↗</a>`)
+    .join("");
+  const cvLinks = cvURL ? (() => {
+    const viewURL = new URL(cvURL, window.location.href);
+    const downloadURL = new URL(viewURL);
+    if (/^https?:/i.test(cvURL)) downloadURL.searchParams.set("download", "Muhammad_Iqbal_CV.pdf");
+    const fileIcon = '<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="M4 1.75h5l3 3v9.5H4zM9 1.75v3h3M6 8h4M6 10.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return `<details class="cv-menu"><summary class="button button-outline button-small">${fileIcon}<span>Resume / CV</span></summary><div class="cv-menu-options"><a href="${escapeHTML(viewURL.href)}" target="_blank" rel="noopener noreferrer">View CV</a><a href="${escapeHTML(downloadURL.href)}" download="Muhammad_Iqbal_CV.pdf">Download CV</a></div></details>`;
+  })() : "";
+  q("#hero-socials").innerHTML = `${heroLinks}${cvLinks}`;
+
+  const socials = [
+    ["GitHub", profile.github_url, "github"],
+    ["LinkedIn", profile.linkedin_url, "linkedin"],
+    ["Facebook", profile.facebook_url, "facebook"],
+    ["Instagram", profile.instagram_url, "instagram"],
+    ["X", profile.x_url, "x-twitter"]
+  ].filter(([, url]) => safeURL(url));
+  q("#footer-socials").innerHTML = socials.map(([label, url, icon]) =>
+    `<a class="footer-social-button" href="${escapeHTML(safeURL(url))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(label)}"><i class="fa-brands fa-${icon}" aria-hidden="true"></i></a>`
+  ).join("");
 }
 
 function renderSkills(skills) {
@@ -384,9 +392,15 @@ function renderEducation(items) {
     const institutionName = location && institution.toLocaleLowerCase().endsWith(locationSuffix)
       ? institution.slice(0, -locationSuffix.length).trim()
       : institution;
-    const details = [institutionName, location].filter(Boolean).join(" · ");
+    const website = safeURL(item.website);
+    const institutionMarkup = institutionName
+      ? website
+        ? `<a class="education-institution" href="${escapeHTML(website)}" target="_blank" rel="noopener noreferrer">${escapeHTML(institutionName)}</a>`
+        : escapeHTML(institutionName)
+      : "";
+    const details = [institutionMarkup, location ? escapeHTML(location) : ""].filter(Boolean).join(" · ");
     const coursework = item.coursework || [];
-    return `<article class="timeline-card reveal"><p class="timeline-meta">${escapeHTML(item.title || "")}${period ? `<span class="education-period">${escapeHTML(period)}</span>` : ""}</p>${details ? `<p>${escapeHTML(details)}</p>` : ""}${item.board ? `<span class="education-board">Board: ${escapeHTML(item.board)}</span>` : ""}${coursework.length ? `<div class="coursework" aria-label="Coursework">${coursework.map((course) => `<span class="tag">${escapeHTML(course)}</span>`).join("")}</div>` : ""}</article>`;
+    return `<article class="timeline-card education-card reveal"><p class="timeline-meta">${escapeHTML(item.title || "")}${period ? `<span class="education-period">${escapeHTML(period)}</span>` : ""}</p>${details ? `<p class="education-details">${details}</p>` : ""}${website ? `<a class="button button-outline button-small education-website" href="${escapeHTML(website)}" target="_blank" rel="noopener noreferrer">Visit website <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>` : ""}${item.board ? `<span class="education-board">Board: ${escapeHTML(item.board)}</span>` : ""}${coursework.length ? `<div class="coursework" aria-label="Coursework">${coursework.map((course) => `<span class="tag">${escapeHTML(course)}</span>`).join("")}</div>` : ""}</article>`;
   }).join("");
 }
 
@@ -475,6 +489,284 @@ const revealObserver = new IntersectionObserver((entries) => entries.forEach((en
   if (entry.isIntersecting) { entry.target.classList.add("visible"); revealObserver.unobserve(entry.target); }
 }), { threshold: .12 });
 
+function setupHeroCanvas() {
+  const hero = q("#home");
+  const canvas = q("#hero-canvas");
+  const context = canvas?.getContext("2d");
+  if (!hero || !canvas || !context) {
+    console.error("The Hero canvas could not be initialized.");
+    return;
+  }
+
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let width = 0;
+  let height = 0;
+  let elapsed = 0;
+  let lastFrameTime = 0;
+  let animationFrame = null;
+  let heroVisible = false;
+  let pageVisible = !document.hidden;
+  let nodes = [];
+  let edges = [];
+  let codeLines = [];
+
+  function project(node, time) {
+    const depth = (node.depth + time * 0.025) % 1;
+    const perspective = 0.72 + depth * 0.58;
+    return {
+      x: width / 2 + (node.x - width / 2) * perspective + Math.sin(time * 0.18 + node.phase) * node.drift,
+      y: height / 2 + (node.y - height / 2) * perspective + Math.cos(time * 0.15 + node.phase) * node.drift * 0.55,
+      depth,
+      radius: 0.8 + depth * 1.6
+    };
+  }
+
+  function buildScene() {
+    const columns = Math.max(7, Math.min(14, Math.ceil(width / 145)));
+    const rows = Math.max(4, Math.min(8, Math.ceil(height / 100)));
+    nodes = [];
+    edges = [];
+    codeLines = [];
+
+    for (let row = 0; row < rows; row += 1) {
+      for (let column = 0; column < columns; column += 1) {
+        nodes.push({
+          x: ((column + 0.5 + (Math.random() - 0.5) * 0.45) / columns) * width,
+          y: ((row + 0.5 + (Math.random() - 0.5) * 0.45) / rows) * height,
+          depth: Math.random(),
+          phase: Math.random() * Math.PI * 2,
+          drift: 7 + Math.random() * 15,
+          row,
+          column
+        });
+      }
+    }
+
+    nodes.forEach((node, index) => {
+      const addEdge = (rowOffset, columnOffset) => {
+        const nextRow = node.row + rowOffset;
+        const nextColumn = node.column + columnOffset;
+        if (nextRow >= rows || nextColumn < 0 || nextColumn >= columns) return;
+        const nextIndex = nextRow * columns + nextColumn;
+        edges.push({ from: index, to: nextIndex, phase: Math.random() });
+      };
+      addEdge(0, 1);
+      addEdge(1, 0);
+      if (Math.random() > 0.32) addEdge(1, 1);
+      if (Math.random() > 0.55) addEdge(1, -1);
+    });
+
+    for (let index = 0; index < 5; index += 1) {
+      codeLines.push({
+        text: ["0101  NEURAL / AI  010101", "const model = learn(data)", "01 0 1  // inference"][index % 3],
+        x: Math.random() * width,
+        y: height * (0.12 + Math.random() * 0.76),
+        speed: 5 + Math.random() * 11
+      });
+    }
+  }
+
+  function drawWaves(time) {
+    for (let layer = 0; layer < 3; layer += 1) {
+      const baseline = height * (0.56 + layer * 0.12);
+      const phase = time * (0.16 + layer * 0.025) + layer * 1.8;
+      context.beginPath();
+      context.moveTo(0, height);
+      for (let x = 0; x <= width + 18; x += 18) {
+        const wave = Math.sin(x * 0.004 + phase) * 13 + Math.sin(x * 0.0019 - phase * 0.7) * 21;
+        context.lineTo(x, baseline + wave);
+      }
+      context.lineTo(width, height);
+      context.closePath();
+      const gradient = context.createLinearGradient(0, baseline - 26, 0, height);
+      gradient.addColorStop(0, `rgba(37, 99, 235, ${0.055 + layer * 0.016})`);
+      gradient.addColorStop(0.55, `rgba(96, 165, 250, ${0.04 + layer * 0.012})`);
+      gradient.addColorStop(1, `rgba(139, 92, 246, ${0.05 + layer * 0.012})`);
+      context.fillStyle = gradient;
+      context.fill();
+      context.strokeStyle = `rgba(96, 165, 250, ${0.08 + layer * 0.022})`;
+      context.lineWidth = 1;
+      context.stroke();
+    }
+  }
+
+  function drawNetwork(time) {
+    const projected = nodes.map((node) => project(node, time));
+    edges.forEach((edge) => {
+      const start = projected[edge.from];
+      const end = projected[edge.to];
+      const depth = (start.depth + end.depth) / 2;
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+      context.strokeStyle = `rgba(96, 165, 250, ${0.1 + depth * 0.2})`;
+      context.lineWidth = 0.65 + depth * 0.6;
+      context.stroke();
+
+      const progress = (time * 0.28 + edge.phase) % 1;
+      const pulseX = start.x + (end.x - start.x) * progress;
+      const pulseY = start.y + (end.y - start.y) * progress;
+      context.beginPath();
+      context.arc(pulseX, pulseY, 1.1 + depth * 1.4, 0, Math.PI * 2);
+      context.fillStyle = `rgba(191, 219, 254, ${0.6 + depth * 0.36})`;
+      context.shadowColor = "#60a5fa";
+      context.shadowBlur = 7 + depth * 10;
+      context.fill();
+      context.shadowBlur = 0;
+    });
+
+    projected.forEach((node) => {
+      context.beginPath();
+      context.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+      context.fillStyle = `rgba(147, 197, 253, ${0.4 + node.depth * 0.56})`;
+      context.shadowColor = node.depth > 0.55 ? "#8b5cf6" : "#2563eb";
+      context.shadowBlur = 6 + node.depth * 12;
+      context.fill();
+      context.shadowBlur = 0;
+    });
+  }
+
+  function drawCode(time) {
+    context.save();
+    context.font = "10px ui-monospace, SFMono-Regular, Consolas, monospace";
+    codeLines.forEach((line, index) => {
+      const x = (line.x + time * line.speed) % (width + 260) - 130;
+      context.fillStyle = index % 2 ? "rgba(147, 197, 253, .075)" : "rgba(167, 139, 250, .08)";
+      context.fillText(line.text, x, line.y);
+    });
+    context.restore();
+  }
+
+  function draw(time) {
+    context.clearRect(0, 0, width, height);
+    const ambient = context.createLinearGradient(0, 0, width, height);
+    ambient.addColorStop(0, "rgba(37, 99, 235, .065)");
+    ambient.addColorStop(0.55, "rgba(11, 17, 32, 0)");
+    ambient.addColorStop(1, "rgba(139, 92, 246, .06)");
+    context.fillStyle = ambient;
+    context.fillRect(0, 0, width, height);
+    drawWaves(time);
+    drawCode(time);
+    drawNetwork(time);
+  }
+
+  function resize() {
+    const bounds = hero.getBoundingClientRect();
+    width = Math.max(1, bounds.width);
+    height = Math.max(1, bounds.height);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    buildScene();
+    draw(elapsed);
+  }
+
+  function animate(timestamp) {
+    if (animationFrame === null) return;
+    if (!lastFrameTime) lastFrameTime = timestamp;
+    elapsed += Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+    lastFrameTime = timestamp;
+    draw(elapsed);
+    animationFrame = window.requestAnimationFrame(animate);
+  }
+
+  function updateAnimation() {
+    const shouldAnimate = heroVisible && pageVisible && !motionPreference.matches;
+    if (shouldAnimate && animationFrame === null) {
+      lastFrameTime = 0;
+      animationFrame = window.requestAnimationFrame(animate);
+    } else if (!shouldAnimate && animationFrame !== null) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+      lastFrameTime = 0;
+    }
+  }
+
+  resize();
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting && entry.intersectionRatio >= 0.01;
+    updateAnimation();
+  }, { rootMargin: "0px 0px -1px 0px", threshold: 0.01 });
+  visibilityObserver.observe(hero);
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(hero);
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    pageVisible = !document.hidden;
+    updateAnimation();
+  });
+  motionPreference.addEventListener("change", updateAnimation);
+}
+
+function setupCursorEffect() {
+  const effect = q("#cursor-effect");
+  const ring = q(".cursor-ring");
+  const dot = q(".cursor-dot");
+  if (!effect || !ring || !dot) return;
+
+  const desktopPointer = window.matchMedia("(min-width: 961px) and (hover: hover) and (pointer: fine)");
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let targetX = 0;
+  let targetY = 0;
+  let ringX = 0;
+  let ringY = 0;
+  let dotX = 0;
+  let dotY = 0;
+  let pointerReady = false;
+  let animationFrame = null;
+
+  const place = (element, x, y) => {
+    element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+  };
+  const updateAvailability = () => {
+    if (desktopPointer.matches && !motionPreference.matches) return;
+    effect.hidden = true;
+    effect.classList.remove("is-visible");
+    pointerReady = false;
+    if (animationFrame !== null) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    }
+  };
+  const animate = () => {
+    ringX += (targetX - ringX) * 0.16;
+    ringY += (targetY - ringY) * 0.16;
+    dotX += (targetX - dotX) * 0.48;
+    dotY += (targetY - dotY) * 0.48;
+    place(ring, ringX, ringY);
+    place(dot, dotX, dotY);
+    if (Math.abs(targetX - ringX) + Math.abs(targetY - ringY) > 0.2) {
+      animationFrame = window.requestAnimationFrame(animate);
+    } else {
+      animationFrame = null;
+    }
+  };
+
+  document.addEventListener("pointermove", (event) => {
+    if (!desktopPointer.matches || motionPreference.matches || event.pointerType !== "mouse") return;
+    targetX = event.clientX;
+    targetY = event.clientY;
+    if (!pointerReady) {
+      ringX = dotX = targetX;
+      ringY = dotY = targetY;
+      pointerReady = true;
+      place(ring, ringX, ringY);
+      place(dot, dotX, dotY);
+    }
+    effect.hidden = false;
+    effect.classList.add("is-visible");
+    if (animationFrame === null) animationFrame = window.requestAnimationFrame(animate);
+  }, { passive: true });
+  document.addEventListener("pointerout", (event) => {
+    if (!event.relatedTarget) effect.classList.remove("is-visible");
+  });
+  window.addEventListener("blur", () => effect.classList.remove("is-visible"));
+  desktopPointer.addEventListener("change", updateAvailability);
+  motionPreference.addEventListener("change", updateAvailability);
+  updateAvailability();
+}
+
 function setupInteractions() {
   const themeToggle = q("#theme-toggle");
   const storedTheme = localStorage.getItem("portfolio-theme");
@@ -524,18 +816,18 @@ function setupInteractions() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   });
-  const form = q("#contact-form");
-  form.addEventListener("submit", (event) => {
+  q("#contact-email").addEventListener("click", (event) => {
+    if (window.matchMedia("(max-width: 600px)").matches) {
+      event.preventDefault();
+      window.location.href = `mailto:${q("#contact-email .contact-email-address").textContent.trim()}`;
+      return;
+    }
     event.preventDefault();
-    if (!form.reportValidity()) return;
-    const values = new FormData(form);
-    const subject = `Portfolio message from ${values.get("name")}`;
-    const body = `From: ${values.get("name")} (${values.get("email")})\n\n${values.get("message")}`;
-    const mailto = `mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    q("#contact-status").textContent = "Opening your email app…";
-    window.location.href = mailto;
+    window.open("https://mail.google.com/mail/?view=cm&fs=1&to=akhonzadaiqbal@gmail.com", "_blank", "noopener,noreferrer");
   });
 }
 
+setupHeroCanvas();
+setupCursorEffect();
 setupInteractions();
 loadPortfolio();

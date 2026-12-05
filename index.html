@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <script type="application/ld+json" id="person-schema">
   {
@@ -57,6 +58,8 @@
 
   <main id="main">
     <section class="hero section" id="home">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-canvas-overlay" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="hero-greeting">Hi, I am</p>
@@ -65,10 +68,9 @@
           <p class="hero-intro" id="hero-intro">I build practical AI-powered applications and machine-learning pipelines.
 I enjoy turning ideas into useful cross-platform products.</p>
           <div class="hero-actions">
-            <a class="button button-outline" id="cv-download" href="#" hidden download>Download CV</a>
             <a class="button button-primary" href="#contact">Contact Me</a>
           </div>
-          <div class="social-links" id="hero-socials" aria-label="Social profiles"></div>
+          <div class="social-links hero-socials" id="hero-socials" aria-label="Social profiles"></div>
           <div class="stats-row" id="portfolio-stats" aria-label="Portfolio statistics"></div>
         </div>
         <div class="hero-visual">
@@ -135,18 +137,12 @@ I enjoy turning ideas into useful cross-platform products.</p>
           <p class="section-lead">Have a role, collaboration, or interesting problem in mind? I’d be glad to hear from you.</p>
           <p id="contact-location" class="contact-location">Skardu, Gilgit-Baltistan, Pakistan</p>
           <div id="contact-languages" class="tag-list contact-languages" aria-label="Languages"></div>
-          <a id="contact-email" class="contact-email" href="mailto:akhonzadaiqbal@gmail.com">akhonzadaiqbal@gmail.com</a>
-          <a id="contact-phone" class="contact-email" href="tel:03410186090" hidden></a>
-          <div class="social-links" id="contact-socials" aria-label="Contact and social links"></div>
-          <p class="references-note">References available upon request.</p>
         </div>
-        <form id="contact-form" class="contact-form">
-          <label for="contact-name">Your name</label><input id="contact-name" name="name" autocomplete="name" required maxlength="100">
-          <label for="contact-sender">Your email</label><input id="contact-sender" name="email" type="email" autocomplete="email" required maxlength="254">
-          <label for="contact-message">Message</label><textarea id="contact-message" name="message" rows="5" required maxlength="5000"></textarea>
-          <button class="button button-primary" type="submit">Send message</button>
-          <p id="contact-status" class="form-status" role="status" aria-live="polite">This form opens your email app.</p>
-        </form>
+        <a id="contact-email" class="contact-email-card" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=akhonzadaiqbal@gmail.com" target="_blank" rel="noopener noreferrer">
+          <span class="contact-email-icon" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span>
+          <span><strong>Email me</strong><span class="contact-email-address">akhonzadaiqbal@gmail.com</span></span>
+          <span class="contact-email-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
     </section>
   </main>
@@ -159,7 +155,6 @@ I enjoy turning ideas into useful cross-platform products.</p>
         <a href="#experience">Experience</a><a href="#education">Education</a><a href="#certificates">Certificates</a><a href="#contact">Contact</a>
       </nav>
       <div class="social-links" id="footer-socials" aria-label="Footer social links"></div>
-      <a href="admin/login.html" class="login-link">Login</a>
     </div>
   </footer>
   <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top">↑</button>
@@ -175,5 +170,9 @@ I enjoy turning ideas into useful cross-platform products.</p>
     <button class="dialog-close" type="button" aria-label="Close certificate preview">×</button>
     <img id="certificate-preview" alt="Certificate preview">
   </dialog>
+  <div class="cursor-effect" id="cursor-effect" aria-hidden="true" hidden>
+    <span class="cursor-ring"></span>
+    <span class="cursor-dot"></span>
+  </div>
 </body>
 </html>
