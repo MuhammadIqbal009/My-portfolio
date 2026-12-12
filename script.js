@@ -408,9 +408,7 @@ function renderEducation(items) {
       : institution;
     const website = safeURL(item.website);
     const institutionMarkup = institutionName
-      ? website
-        ? `<a class="education-institution" href="${escapeHTML(website)}" target="_blank" rel="noopener noreferrer">${escapeHTML(institutionName)}</a>`
-        : escapeHTML(institutionName)
+      ? `<span class="education-institution">${escapeHTML(institutionName)}</span>`
       : "";
     const details = [institutionMarkup, location ? escapeHTML(location) : ""].filter(Boolean).join(" · ");
     const coursework = item.coursework || [];

@@ -175,8 +175,7 @@ h2 { font-size: clamp(2.2rem, 5vw, 4rem); letter-spacing: -.06em; line-height: 1
 .timeline-card { position: relative; padding: 23px; }
 .timeline-card::before { content: ""; position: absolute; left: -23px; top: 28px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px var(--bg); }
 .education-details { display: block; }
-.education-institution { color: var(--accent-soft); font-weight: 750; }
-.education-institution:hover { text-decoration: underline; text-underline-offset: 3px; }
+.education-institution { color: inherit; font-weight: 750; cursor: default; text-decoration: none; }
 .education-website { display: flex; width: fit-content; gap: 8px; margin: 0 0 8px; }
 .timeline-meta { color: var(--accent-soft); font-weight: 800; font-size: .88rem; }
 .education-period { display: inline-flex; margin-left: 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; font-size: .78rem; }
